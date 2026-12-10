@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
-export default function MenuHeader() {
-  const [activeTab, setActiveTab] = useState("All");
+// useSearchParams ব্যবহার করার জন্য একটি র‍্যাপার কম্পোনেন্ট
+function MenuHeaderContent() {
+  const searchParams = useSearchParams();
+  const categoryQuery = searchParams.get("category");
 
-  // ক্যাটাগরি লিস্ট (তুমি চাইলে বাড়াতে বা কমাতে পারো)
   const categories = [
     "All",
     "Classic Pizzas",
@@ -15,6 +17,24 @@ export default function MenuHeader() {
     "Sides & Appetizers",
     "Beverages & Desserts",
   ];
+
+  const [activeTab, setActiveTab] = useState("All");
+
+  useEffect(() => {
+    if (categoryQuery) {
+      // URL এর কুয়েরি (যেমন: sides-and-appetizers) এর সাথে ক্যাটাগরি নাম মেলানো হচ্ছে
+      const matchedCategory = categories.find(
+        (cat) =>
+          cat.toLowerCase().replace(/ /g, "-").replace(/&/g, "and") ===
+          categoryQuery
+      );
+      if (matchedCategory) {
+        setActiveTab(matchedCategory);
+      }
+    } else {
+      setActiveTab("All");
+    }
+  }, [categoryQuery]);
 
   return (
     <div className="w-full bg-white py-8 px-4 sm:px-6 lg:px-8">
@@ -30,7 +50,6 @@ export default function MenuHeader() {
             <div className="h-px bg-gray-300 w-16 md:w-24"></div>
             <p className="text-gray-500 text-sm md:text-base flex items-center gap-1">
               Find your favorite pizza and order now!
-              {/* Small Pizza Icon */}
               <span className="text-red-500 text-lg">🍕</span>
             </p>
             <div className="h-px bg-gray-300 w-16 md:w-24"></div>
@@ -65,7 +84,6 @@ export default function MenuHeader() {
               <option value="low">Low to High</option>
               <option value="high">High to Low</option>
             </select>
-            {/* Custom Arrow */}
             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -93,5 +111,14 @@ export default function MenuHeader() {
         
       </div>
     </div>
+  );
+}
+
+// মূল এক্সপোর্ট যেখানে Suspense দিয়ে র‍্যাপ করা হয়েছে
+export default function MenuHeader() {
+  return (
+    <Suspense fallback={<div className="text-center py-10">Loading categories...</div>}>
+      <MenuHeaderContent />
+    </Suspense>
   );
 }
