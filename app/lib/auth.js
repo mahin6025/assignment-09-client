@@ -19,13 +19,23 @@ export const auth = betterAuth({
    socialProviders: {
         github: { 
             clientId: process.env.GITHUB_CLIENT_ID , 
-            clientSecret: process.env.GITHUB_CLIENT_SECRET  
+            clientSecret: process.env.GITHUB_CLIENT_SECRET  ,
+            mapProfileToUser: () => ({ role: "Customer" }),
         }, 
     },
      session: {
     cookieCache: {
       enabled: true,
       maxAge: 7 * 24 * 60 * 60,
+    },
+  },
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "customer", // ডিফল্টভাবে সবাই customer হবে
+      },
     },
   },
 });
