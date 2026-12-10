@@ -1,4 +1,5 @@
 import Hero from "./components/Hero";
+import PromoBanner from "./components/PromoBanner";
 
 
 
@@ -7,6 +8,7 @@ export default function Home() {
     <div >
     <Hero />
 
+    <PromoBanner />
     </div>
   );
 }
