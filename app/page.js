@@ -1,5 +1,6 @@
 import Hero from "./components/Hero";
 import PromoBanner from "./components/PromoBanner";
+import Newsletter from "./components/Newsletter";
 
 
 
@@ -9,6 +10,7 @@ export default function Home() {
     <Hero />
 
     <PromoBanner />
+    <Newsletter />
     </div>
   );
 }
