@@ -1,0 +1,98 @@
+"use client";
+
+import { useState } from "react";
+
+export default function MenuHeader() {
+  const [activeTab, setActiveTab] = useState("All");
+
+  // ক্যাটাগরি লিস্ট (তুমি চাইলে বাড়াতে বা কমাতে পারো)
+  const categories = [
+    "All",
+    "Classic Pizzas",
+    "Specialty Pizzas",
+    "Meat Lovers",
+    "Veggie Pizzas",
+    "Cheese Lovers",
+    "Premium Pizzas",
+    "Combo Deals",
+  ];
+
+  return (
+    <div className="w-full bg-white py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto flex flex-col items-center">
+        
+        {/* Header Title */}
+        <div className="text-center mb-6">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-2">
+            Browse <span className="text-red-600">Menu</span>
+          </h1>
+          {/* Subtitle with lines */}
+          <div className="flex items-center justify-center gap-4">
+            <div className="h-px bg-gray-300 w-16 md:w-24"></div>
+            <p className="text-gray-500 text-sm md:text-base flex items-center gap-1">
+              Find your favorite pizza and order now!
+              {/* Small Pizza Icon */}
+              <span className="text-red-500 text-lg">🍕</span>
+            </p>
+            <div className="h-px bg-gray-300 w-16 md:w-24"></div>
+          </div>
+        </div>
+
+        {/* Search & Filter Bar */}
+        <div className="w-full flex flex-col md:flex-row gap-4 mb-6">
+          {/* Search Input */}
+          <div className="relative flex-grow">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              placeholder="Search for pizzas..."
+              className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition text-gray-800 placeholder-gray-400 bg-gray-50"
+            />
+          </div>
+
+          {/* Price Level Dropdown */}
+          <div className="relative w-full md:w-64">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+            </div>
+            <select className="w-full pl-11 pr-10 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition text-gray-700 bg-white appearance-none cursor-pointer">
+              <option value="">Price Level</option>
+              <option value="low">Low to High</option>
+              <option value="high">High to Low</option>
+            </select>
+            {/* Custom Arrow */}
+            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Pills */}
+        <div className="w-full flex flex-wrap items-center justify-center md:justify-start gap-3">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveTab(cat)}
+              className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
+                activeTab === cat
+                  ? "bg-red-600 text-white border-red-600 shadow-md"
+                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:border-gray-300"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        
+      </div>
+    </div>
+  );
+}
