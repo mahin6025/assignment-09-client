@@ -9,12 +9,11 @@ export default function MenuHeader() {
   const categories = [
     "All",
     "Classic Pizzas",
-    "Specialty Pizzas",
+    "Vegetarian Pizzas",
     "Meat Lovers",
-    "Veggie Pizzas",
-    "Cheese Lovers",
-    "Premium Pizzas",
-    "Combo Deals",
+    "Specialty Pizzas",
+    "Sides & Appetizers",
+    "Beverages & Desserts",
   ];
 
   return (
