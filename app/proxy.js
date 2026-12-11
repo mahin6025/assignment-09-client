@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { auth } from "./app/lib/auth";
+import { auth } from "@/app/lib/auth";
 
 export async function proxy(request) {
   // Get the current user session
@@ -10,7 +10,7 @@ export async function proxy(request) {
 
   // Check if the user is authenticated
   if (!session?.user) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/signup", request.url));
   }
 
   // Allow authenticated users to continue
@@ -18,5 +18,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/protected", "/protected/:path*"],
+  matcher: ["/dashboard ", "/dashboard/:path*"],
 };
