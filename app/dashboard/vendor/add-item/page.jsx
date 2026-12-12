@@ -1,17 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/app/lib/auth-client";
+import { authClient } from "@/app/lib/auth-client"; // তোমার পাথ অনুযায়ী চেক করে নিও
 
 export default function AddMenuItem() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const router = useRouter();
   
-  // ভবিষ্যতে এই ডাটা Better Auth বা Express API থেকে আসবে (আপাতত আমরা ধরে নিচ্ছি সে premium)
-  // const isPremium = session?.user?.isPremium || false; 
-  const isPremium = true; // টেস্টিং এর জন্য true করে রাখা হলো
-
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -21,17 +17,30 @@ export default function AddMenuItem() {
   });
   const [loading, setLoading] = useState(false);
 
+  // ১. ইউজার প্রিমিয়াম কিনা চেক করা
+  useEffect(() => {
+    if (!isPending) {
+      if (!session) {
+        router.push("/signin"); // লগইন না থাকলে
+      } else if (!session.user.premium) {
+        // প্রিমিয়াম না থাকলে সাবস্ক্রিপশন পেজে পাঠিয়ে দেওয়া
+        router.push("/dashboard/vendor/subscription");
+      }
+    }
+  }, [session, isPending, router]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    if (!isPremium) {
+    // সেফটি চেক
+    if (!session?.user?.premium) {
       alert("You need a Premium subscription to add menu items.");
       return;
     }
 
     setLoading(true);
     
-    // এখানে ভবিষ্যতে Express API-তে fetch করার কোড আসবে
+    // ভবিষ্যতে এখানে Express API-তে fetch করবে
     console.log("Sending to backend:", formData);
 
     setTimeout(() => {
@@ -40,6 +49,16 @@ export default function AddMenuItem() {
       router.push("/dashboard/vendor/items");
     }, 1000);
   };
+
+  // সেশন লোড হওয়ার সময় স্ক্রিনে কিছু দেখাবে না
+  if (isPending) {
+    return <div className="text-center py-20">Checking your subscription status...</div>;
+  }
+
+  // প্রিমিয়াম না হলে বা সেশন না থাকলে পেজ দেখাবে না (কারণ সে ইতিমধ্যে রিডাইরেক্ট হচ্ছে)
+  if (!session?.user?.premium) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">
@@ -76,7 +95,7 @@ export default function AddMenuItem() {
             />
           </div>
 
-          {/* Category & Price (Side by side) */}
+          {/* Category & Price */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
@@ -136,16 +155,12 @@ export default function AddMenuItem() {
             />
           </div>
 
-          {/* Submit Button (Bottom Right) */}
+          {/* Submit Button */}
           <div className="pt-4 flex justify-end border-t border-gray-100">
             <button
               type="submit"
-              disabled={loading || !isPremium}
-              className={`inline-flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white transition ${
-                isPremium 
-                  ? "bg-red-600 hover:bg-red-700 shadow-md" 
-                  : "bg-gray-400 cursor-not-allowed"
-              }`}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white transition bg-red-600 hover:bg-red-700 shadow-md disabled:opacity-70"
             >
               {loading ? (
                 "Processing..."
@@ -159,13 +174,6 @@ export default function AddMenuItem() {
               )}
             </button>
           </div>
-          
-          {/* Premium Warning Message */}
-          {!isPremium && (
-            <div className="mt-2 text-right text-sm text-red-600 font-medium">
-              You need a Premium subscription to add items. Please upgrade.
-            </div>
-          )}
 
         </form>
       </div>
