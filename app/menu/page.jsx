@@ -2,7 +2,8 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link"; // <-- Link ইমপোর্ট করা হলো
+import Link from "next/link";
+import { authClient } from "@/app/lib/auth-client"; 
 import MenuHeader from "@/app/components/MenuHeader";
 
 function MenuContent() {
@@ -12,6 +13,10 @@ function MenuContent() {
   
   const searchParams = useSearchParams();
   const categoryQuery = searchParams.get("category");
+
+  // সেশন ডাটা নেওয়া
+  const { data: session } = authClient.useSession();
+  const userRole = session?.user?.role;
 
   // ১. ডাটা ফেচ করা
   useEffect(() => {
@@ -95,7 +100,7 @@ function MenuContent() {
                     By {item.vendorName || "Vendor"}
                   </span>
                   
-                  {/* View Details বাটন Link দিয়ে র‍্যাপ করা হলো */}
+                  {/* সবাই বাটন দেখতে পাবে (কন্ডিশন সরানো হয়েছে) */}
                   <Link 
                     href={`/menu/${item._id}`}
                     className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 transition"

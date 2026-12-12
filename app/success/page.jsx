@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { stripe } from '@/app/lib/stripe';
 import { checkoutVerify } from '@/app/lib/payment';
 
+
 export default async function Success({ searchParams }) {
   const { session_id } = await searchParams;
 

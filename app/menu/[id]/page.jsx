@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link"; // <-- Link ইমপোর্ট করা হলো
+import Link from "next/link"; 
 import { authClient } from "@/app/lib/auth-client";
 
 // useParams ব্যবহার করার জন্য আলাদা কম্পোনেন্ট
@@ -36,7 +36,23 @@ function MenuItemContent() {
     if (id) fetchItemDetails();
   }, [id]);
 
-  // ২. অর্ডার প্লেস করার ফাংশন
+  // ২. ইউজার লগইন না থাকলে সাইন-ইন পেজে পাঠানো এবং ভেন্ডর/অ্যাডমিনকে ব্লক করা
+  useEffect(() => {
+    if (!isPending) {
+      if (!session) {
+        router.push("/signin");
+      } else {
+        const role = session.user.role;
+        // ভেন্ডর বা অ্যাডমিন হলে পেজে ঢুকতে পারবে না
+        if (role === "vendor" || role === "admin") {
+          alert("You are not allowed to place orders. Please use a customer account.");
+          router.push("/menu");
+        }
+      }
+    }
+  }, [session, isPending, router]);
+
+  // ৩. অর্ডার প্লেস করার ফাংশন
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
 
@@ -91,6 +107,9 @@ function MenuItemContent() {
   if (loading || isPending) return <div className="text-center py-20 min-h-screen">Loading details...</div>;
   if (!item) return <div className="text-center py-20 min-h-screen">Item not found</div>;
 
+  // সেশন না থাকলে বা ভেন্ডর/অ্যাডমিন হলে পেজ রেন্ডার হবে না
+  if (!session || session.user.role === "vendor" || session.user.role === "admin") return null;
+
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       
@@ -140,12 +159,12 @@ function MenuItemContent() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Date</label>
               <input 
-  type="date" 
-  name="deliveryDate"
-  required 
-  min={new Date().toISOString().split("T")[0]} // <-- এই লাইনটা যোগ করো
-  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none" 
-/>
+                type="date" 
+                name="deliveryDate"
+                required 
+                min={new Date().toISOString().split("T")[0]} 
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none" 
+              />
             </div>
             
             <div>
