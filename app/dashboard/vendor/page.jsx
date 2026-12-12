@@ -1,11 +1,53 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { authClient } from "@/app/lib/auth-client";
 import Link from "next/link";
 
 export default function VendorOverview() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
+  const [stats, setStats] = useState({
+    totalItems: 0,
+    activeItems: 0,
+    pendingOrders: 0,
+    acceptedOrders: 0,
+    recentOrders: [], // নতুন স্টেট
+  });
+  const [loading, setLoading] = useState(true);
+
   const userName = session?.user?.name || "Vendor";
+
+  useEffect(() => {
+    if (isPending || !session) return;
+
+    const fetchStats = async () => {
+      try {
+        const email = session.user.email; 
+        const { data: tokenData } = await authClient.token();
+        
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/vendor/stats/${email}`, {
+          headers: {
+            "Authorization": `Bearer ${tokenData?.token}`, 
+          },
+        });
+        
+        if (res.ok) {
+          const data = await res.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [session, isPending]);
+
+  if (isPending || loading) {
+    return <div className="text-center py-20">Loading dashboard...</div>;
+  }
 
   return (
     <div className="space-y-8">
@@ -32,7 +74,7 @@ export default function VendorOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Menu Items</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.totalItems}</h3>
           </div>
         </div>
 
@@ -45,7 +87,7 @@ export default function VendorOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Active Items</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.activeItems}</h3>
           </div>
         </div>
 
@@ -58,7 +100,7 @@ export default function VendorOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Pending Orders</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.pendingOrders}</h3>
           </div>
         </div>
 
@@ -71,14 +113,13 @@ export default function VendorOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Accepted Orders</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.acceptedOrders}</h3>
           </div>
         </div>
 
       </div>
 
-      {/* ৩. নিচের ২টি বড় কার্ড (৭০% এবং ৩০% রেশিও) */}
-      {/* এখানে lg:grid-cols-10 ব্যবহার করা হয়েছে */}
+      {/* ৩. নিচের ২টি বড় কার্ড (৭০% এবং ৩০% রেশিও) */}
       <div className="grid grid-cols-1 lg:grid-cols-10 gap-6">
         
         {/* Left Card: Recent Customer Orders (70% / col-span-7) */}
@@ -89,16 +130,40 @@ export default function VendorOverview() {
               View All
             </Link>
           </div>
-          <div className="p-10 flex-1 flex flex-col items-center justify-center text-center">
-            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-bold text-gray-800 mb-1">No orders yet</h3>
-            <p className="text-gray-500 text-sm max-w-xs mx-auto">
-              When customers place orders, they will appear here for you to accept or reject.
-            </p>
+          
+          {/* Recent Orders List */}
+          <div className="p-6 flex-1">
+            {stats.recentOrders && stats.recentOrders.length > 0 ? (
+              <div className="space-y-4">
+                {stats.recentOrders.map((order) => (
+                  <div key={order._id} className="flex justify-between items-center p-4 bg-gray-50 rounded-xl border border-gray-100">
+                    <div>
+                      <p className="font-bold text-gray-900">{order.customerName}</p>
+                      <p className="text-sm text-gray-500">{order.items[0]?.name || "Multiple items"}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-red-600">${order.totalAmount}</p>
+                      <span className={`text-xs font-bold uppercase ${
+                        order.status === "pending" ? "text-yellow-600" : 
+                        order.status === "accepted" ? "text-green-600" : "text-red-600"
+                      }`}>{order.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center text-center h-full py-10">
+                <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-gray-800 mb-1">No orders yet</h3>
+                <p className="text-gray-500 text-sm max-w-xs mx-auto">
+                  When customers place orders, they will appear here for you to accept or reject.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

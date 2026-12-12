@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation"; // useRouter যোগ করা হলো
 
-// useSearchParams ব্যবহার করার জন্য একটি র‍্যাপার কম্পোনেন্ট
 function MenuHeaderContent() {
   const searchParams = useSearchParams();
+  const router = useRouter(); // রাউটার ইনিশিয়ালাইজ
   const categoryQuery = searchParams.get("category");
 
   const categories = [
@@ -20,9 +20,9 @@ function MenuHeaderContent() {
 
   const [activeTab, setActiveTab] = useState("All");
 
+  // URL থেকে কুয়েরি অনুযায়ী অ্যাক্টিভ ট্যাব সেট করা
   useEffect(() => {
     if (categoryQuery) {
-      // URL এর কুয়েরি (যেমন: sides-and-appetizers) এর সাথে ক্যাটাগরি নাম মেলানো হচ্ছে
       const matchedCategory = categories.find(
         (cat) =>
           cat.toLowerCase().replace(/ /g, "-").replace(/&/g, "and") ===
@@ -36,6 +36,19 @@ function MenuHeaderContent() {
     }
   }, [categoryQuery]);
 
+  // বাটনে ক্লিক করলে URL আপডেট করার ফাংশন
+  const handleCategoryClick = (category) => {
+    setActiveTab(category); // UI আপডেট
+
+    // URL আপডেট
+    if (category === "All") {
+      router.push("/menu"); // All হলে কুয়েরি ছাড়া
+    } else {
+      const formattedCategory = category.toLowerCase().replace(/ /g, "-").replace(/&/g, "and");
+      router.push(`/menu?category=${formattedCategory}`);
+    }
+  };
+
   return (
     <div className="w-full bg-white py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto flex flex-col items-center">
@@ -45,7 +58,6 @@ function MenuHeaderContent() {
           <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-2">
             Browse <span className="text-red-600">Menu</span>
           </h1>
-          {/* Subtitle with lines */}
           <div className="flex items-center justify-center gap-4">
             <div className="h-px bg-gray-300 w-16 md:w-24"></div>
             <p className="text-gray-500 text-sm md:text-base flex items-center gap-1">
@@ -58,7 +70,6 @@ function MenuHeaderContent() {
 
         {/* Search & Filter Bar */}
         <div className="w-full flex flex-col md:flex-row gap-4 mb-6">
-          {/* Search Input */}
           <div className="relative flex-grow">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -72,7 +83,6 @@ function MenuHeaderContent() {
             />
           </div>
 
-          {/* Price Level Dropdown */}
           <div className="relative w-full md:w-64">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -97,7 +107,7 @@ function MenuHeaderContent() {
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setActiveTab(cat)}
+              onClick={() => handleCategoryClick(cat)} // নতুন ফাংশন কল
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
                 activeTab === cat
                   ? "bg-red-600 text-white border-red-600 shadow-md"
@@ -114,7 +124,6 @@ function MenuHeaderContent() {
   );
 }
 
-// মূল এক্সপোর্ট যেখানে Suspense দিয়ে র‍্যাপ করা হয়েছে
 export default function MenuHeader() {
   return (
     <Suspense fallback={<div className="text-center py-10">Loading categories...</div>}>

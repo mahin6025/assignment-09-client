@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/app/lib/auth-client"; // তোমার পাথ অনুযায়ী চেক করে নিও
+import { authClient } from "@/app/lib/auth-client";
 
 export default function AddMenuItem() {
   const { data: session, isPending } = authClient.useSession();
@@ -21,18 +21,17 @@ export default function AddMenuItem() {
   useEffect(() => {
     if (!isPending) {
       if (!session) {
-        router.push("/signin"); // লগইন না থাকলে
+        router.push("/signin"); 
       } else if (!session.user.premium) {
-        // প্রিমিয়াম না থাকলে সাবস্ক্রিপশন পেজে পাঠিয়ে দেওয়া
         router.push("/dashboard/vendor/subscription");
       }
     }
   }, [session, isPending, router]);
 
-  const handleSubmit = (e) => {
+  // ২. ফর্ম সাবমিট লজিক (Backend API কানেকশন)
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // সেফটি চেক
     if (!session?.user?.premium) {
       alert("You need a Premium subscription to add menu items.");
       return;
@@ -40,22 +39,52 @@ export default function AddMenuItem() {
 
     setLoading(true);
     
-    // ভবিষ্যতে এখানে Express API-তে fetch করবে
-    console.log("Sending to backend:", formData);
+    try {
+      // Better Auth থেকে টোকেন নেওয়া
+      const { data: tokenData } = await authClient.token();
+      
+      if (!tokenData?.token) {
+        alert("Authentication failed. Please log in again.");
+        setLoading(false);
+        return;
+      }
 
-    setTimeout(() => {
-      alert("Item added successfully! Waiting for Admin approval.");
+      // Express API-তে ডাটা পাঠানো
+      const res = await fetch("http://localhost:8000/menu-items", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${tokenData.token}`,
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          category: formData.category,
+          price: parseFloat(formData.price), // সংখ্যায় কনভার্ট করা হলো
+          description: formData.description,
+          image: formData.image,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert("Item added successfully! Waiting for Admin approval.");
+        router.push("/dashboard/vendor/items"); // সফল হলে My Menu Items পেজে যাবে
+      } else {
+        alert(data.message || "Failed to add menu item.");
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      alert("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
-      router.push("/dashboard/vendor/items");
-    }, 1000);
+    }
   };
 
-  // সেশন লোড হওয়ার সময় স্ক্রিনে কিছু দেখাবে না
   if (isPending) {
     return <div className="text-center py-20">Checking your subscription status...</div>;
   }
 
-  // প্রিমিয়াম না হলে বা সেশন না থাকলে পেজ দেখাবে না (কারণ সে ইতিমধ্যে রিডাইরেক্ট হচ্ছে)
   if (!session?.user?.premium) {
     return null;
   }

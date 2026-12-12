@@ -1,25 +1,43 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { authClient } from "@/app/lib/auth-client"; // তোমার পাথ অনুযায়ী চেক করে নিও
 
 export default function Transactions() {
+  const { data: session, isPending } = authClient.useSession();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ভবিষ্যতে এখানে Express API থেকে ডাটা ফেচ করার কোড আসবে
   useEffect(() => {
-    // উদাহরণ: 
-    // fetch("http://localhost:8000/payments")
-    //   .then(res => res.json())
-    //   .then(data => {
-    //     setTransactions(data);
-    //     setLoading(false);
-    //   });
+    if (isPending || !session) return;
 
-    // আপাতত কোনো ডাটা নেই, তাই খালি অ্যারে সেট করা হলো
-    setTransactions([]);
-    setLoading(false);
-  }, []);
+    const fetchTransactions = async () => {
+      try {
+        // ১. Better Auth থেকে টোকেন নেওয়া
+        const { data: tokenData } = await authClient.token();
+        
+        // ২. Express API-তে ডাটা ফেচ করা
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/payments`, {
+  headers: { "Authorization": `Bearer ${tokenData?.token}` }
+});
+
+        if (res.ok) {
+          const data = await res.json();
+          setTransactions(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch transactions:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTransactions();
+  }, [session, isPending]);
+
+  if (isPending || loading) {
+    return <div className="text-center py-20">Loading transactions...</div>;
+  }
 
   return (
     <div className="space-y-6">
@@ -36,14 +54,11 @@ export default function Transactions() {
         {/* Card Header */}
         <div className="p-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
           <h2 className="text-lg font-bold text-gray-800">Payment History</h2>
+          <span className="text-sm text-gray-500 font-medium">Total: {transactions.length}</span>
         </div>
 
-        {/* Loading State */}
-        {loading ? (
-          <div className="p-12 text-center text-gray-500">Loading transactions...</div>
-        ) : transactions.length > 0 ? (
-          
-          /* Table (যখন ডাটা থাকবে) */
+        {/* Transactions Table (যখন ডাটা থাকবে) */}
+        {transactions.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -58,17 +73,23 @@ export default function Transactions() {
               <tbody>
                 {transactions.map((txn) => (
                   <tr key={txn._id} className="border-b border-gray-50 hover:bg-gray-50 transition">
-                    <td className="p-4 text-gray-800 font-medium">{txn.sessionId}</td>
-                    <td className="p-4">
-                      <div className="flex flex-col">
-                        <span className="font-medium text-gray-900">{txn.customer_email}</span>
-                      </div>
+                    <td className="p-4 text-gray-800 font-medium truncate max-w-[150px]">
+                      {txn.sessionId}
+                    </td>
+                    <td className="p-4 text-gray-600">
+                      {txn.customer_email}
                     </td>
                     <td className="p-4 font-semibold text-gray-900">$19.00</td>
-                    <td className="p-4 text-gray-600">{new Date(txn.payment_date).toLocaleDateString()}</td>
+                    <td className="p-4 text-gray-600">
+                      {new Date(txn.payment_date).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })}
+                    </td>
                     <td className="p-4">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
-                        Completed
+                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-green-100 text-green-700">
+                        {txn.payment_status || "Paid"}
                       </span>
                     </td>
                   </tr>

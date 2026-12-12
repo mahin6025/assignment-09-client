@@ -1,11 +1,48 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { authClient } from "@/app/lib/auth-client";
 import Link from "next/link";
 
 export default function AdminOverview() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
+  const [stats, setStats] = useState({
+    totalVendors: 0,
+    totalCustomers: 0,
+    totalMenuItems: 0,
+    totalTransactions: 0,
+    recentItems: [],
+  });
+  const [loading, setLoading] = useState(true);
+
   const userName = session?.user?.name || "Admin";
+
+  useEffect(() => {
+    if (isPending || !session) return;
+
+    const fetchStats = async () => {
+      try {
+        const { data: tokenData } = await authClient.token();
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/admin/stats`, {
+  headers: { "Authorization": `Bearer ${tokenData?.token}` }
+});
+        if (res.ok) {
+          const data = await res.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch admin stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [session, isPending]);
+
+  if (isPending || loading) {
+    return <div className="text-center py-20">Loading admin dashboard...</div>;
+  }
 
   return (
     <div className="space-y-8">
@@ -16,7 +53,7 @@ export default function AdminOverview() {
           Welcome to Control Center, <span className="text-red-600">{userName}</span>! 🛡️
         </h1>
         <p className="text-gray-600">
-          Here is a quick overview of your platform's performance and recent activities.
+          Here is a quick overview of your platform performance and recent activities.
         </p>
       </div>
 
@@ -32,7 +69,7 @@ export default function AdminOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Registered Vendors</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.totalVendors}</h3>
           </div>
         </div>
 
@@ -45,7 +82,7 @@ export default function AdminOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Registered Customers</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.totalCustomers}</h3>
           </div>
         </div>
 
@@ -58,7 +95,7 @@ export default function AdminOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Menu Items</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.totalMenuItems}</h3>
           </div>
         </div>
 
@@ -71,7 +108,7 @@ export default function AdminOverview() {
           </div>
           <div>
             <p className="text-sm text-gray-500 font-medium">Transactions</p>
-            <h3 className="text-2xl font-bold text-gray-900">0</h3>
+            <h3 className="text-2xl font-bold text-gray-900">{stats.totalTransactions}</h3>
           </div>
         </div>
 
@@ -87,28 +124,55 @@ export default function AdminOverview() {
           </Link>
         </div>
         
-        {/* Empty State (No items yet) */}
-        <div className="p-12 text-center flex flex-col items-center justify-center">
-          <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-          </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-1">No Recent Items</h3>
-          <p className="text-gray-500 text-sm max-w-xs mx-auto">
-            When vendors submit new menu items, they will appear here for your review and approval.
-          </p>
-        </div>
-
-        {/* 
-          ভবিষ্যতে ডাটাবেস থেকে ডাটা আসলে এখানে একটা টেবিল বা লিস্ট দেখাবে:
-          
+        {/* Recently Submitted Table */}
+        {stats.recentItems.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              ...
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-gray-50 text-sm text-gray-500 border-b border-gray-100">
+                  <th className="p-4 font-semibold">Item</th>
+                  <th className="p-4 font-semibold">Vendor</th>
+                  <th className="p-4 font-semibold">Price</th>
+                  <th className="p-4 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentItems.map((item) => (
+                  <tr key={item._id} className="border-b border-gray-50 hover:bg-gray-50 transition">
+                    <td className="p-4 flex items-center gap-3">
+                      <img 
+                        src={item.image} 
+                        alt={item.name} 
+                        className="w-10 h-10 rounded-lg object-cover border border-gray-200" 
+                      />
+                      <span className="font-bold text-gray-900">{item.name}</span>
+                    </td>
+                    <td className="p-4 text-gray-600">{item.vendorName}</td>
+                    <td className="p-4 font-semibold text-gray-900">${item.price}</td>
+                    <td className="p-4">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-yellow-100 text-yellow-700">
+                        {item.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
           </div>
-        */}
+        ) : (
+          /* Empty State */
+          <div className="p-12 text-center flex flex-col items-center justify-center">
+            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-bold text-gray-800 mb-1">No Recent Items</h3>
+            <p className="text-gray-500 text-sm max-w-xs mx-auto">
+              When vendors submit new menu items, they will appear here for your review and approval.
+            </p>
+          </div>
+        )}
 
       </div>
 
