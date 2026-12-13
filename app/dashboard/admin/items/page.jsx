@@ -42,7 +42,7 @@ export default function ManageMenuItems() {
 
     try {
       const { data: tokenData } = await authClient.token();
-      let url = `http://localhost:8000/menu-items/${id}`;
+      let url = `${process.env.NEXT_PUBLIC_SERVER_URL}/menu-items/${id}`;
       let method = "PATCH";
 
       if (action === "approve") {
