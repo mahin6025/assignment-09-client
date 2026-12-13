@@ -3,7 +3,10 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { stripe } from '@/app/lib/stripe';
 import { checkoutVerify } from '@/app/lib/payment';
-
+import { auth } from "../lib/auth";
+import { headers } from "next/headers";
+import RefreshSession from "../components/RefreshSession";
+export const dynamic = "force-dynamic"
 // SuccessContent নামে আলাদা কম্পোনেন্ট (যেখানে ডাইনামিক ডাটা আছে)
 async function SuccessContent({ searchParams }) {
   const { session_id } = await searchParams;
@@ -28,9 +31,17 @@ async function SuccessContent({ searchParams }) {
 
   if (status === 'complete' && payment_status === 'paid') {
     const result = await checkoutVerify(session_id);
+    const session = await auth.api.getSession({
+  headers:await headers(),
+  query:{
+    disableCookieCache:true
+  }
+})
+console.log(session)
 
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <RefreshSession/>
         <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-gray-100 p-8 text-center">
           
           {/* Success Icon */}
