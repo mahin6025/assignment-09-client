@@ -49,7 +49,7 @@ export default function DashboardSidebar() {
 
   return (
     // h-screen এবং flex-col দেওয়া হলো যাতে পুরো স্ক্রিনের উচ্চতা নেয়
-    <aside className="w-64 bg-white border-r border-gray-200 h-screen flex flex-col justify-between ">
+    <aside className="hidden md:flex w-64 bg-white border-r border-gray-200 h-full flex-col justify-between">
       
       {/* উপরের স্ক্রলেবল অংশ - flex-1 দেওয়া হলো যাতে বাকি জায়গা নেয় */}
       <div className="flex-1 overflow-y-auto p-6">
