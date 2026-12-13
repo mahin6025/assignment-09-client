@@ -4,7 +4,10 @@ export default function DashboardLayout({ children }) {
   return (
     <div className="flex h-screen w-full bg-gray-50 overflow-hidden">
       
-      {/* সাইডবার কন্টেইনার - মোবাইলে হাইড, ডেস্কটপে দেখাবে */}
+      {/* 
+        সাইডবার কন্টেইনার: 
+        মোবাইলে hidden থাকবে, ডেস্কটপে (md:) flex হয়ে বামে দেখাবে।
+      */}
       <div className="hidden md:flex w-64 flex-shrink-0 h-full border-r border-gray-200 bg-white">
         <DashboardSidebar />
       </div>
