@@ -1,15 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/app/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react"; // <-- নতুন ইমপোর্ট
 
 export default function DashboardSidebar() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const pathname = usePathname();
   const router = useRouter();
+  
+  // হাইড্রেশন এরর এড়ানোর জন্য mounted স্টেট
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // মাউন্ট না হলে বা সেশন লোডিং হলে কিছুই রেন্ডার করবে না
+  if (!mounted || isPending) {
+    return <aside className="w-full h-full bg-white border-r border-gray-200"></aside>; 
+  }
 
   if (!session?.user) return null;
 
@@ -48,10 +60,9 @@ export default function DashboardSidebar() {
   const menuItems = getMenuItems();
 
   return (
-    // h-screen এবং flex-col দেওয়া হলো যাতে পুরো স্ক্রিনের উচ্চতা নেয়
     <aside className="w-full h-full bg-white flex flex-col justify-between">
       
-      {/* উপরের স্ক্রলেবল অংশ - flex-1 দেওয়া হলো যাতে বাকি জায়গা নেয় */}
+      {/* উপরের স্ক্রলেবল অংশ - flex-1 দেওয়া হলো যাতে বাকি জায়গা নেয় */}
       <div className="flex-1 overflow-y-auto p-6">
         {/* Profile Section */}
         <div className="flex flex-col items-center mb-8 pb-6 border-b border-gray-100">
@@ -85,7 +96,7 @@ export default function DashboardSidebar() {
         </nav>
       </div>
 
-      {/* Fixed Bottom Section (Settings & Signout) - এখানে flex-shrink-0 দেওয়া হলো যাতে কেটে না যায় */}
+      {/* Fixed Bottom Section (Settings & Signout) */}
       <div className="p-6 border-t border-gray-100 bg-white flex-shrink-0">
         <Link
           href="/profile/edit"

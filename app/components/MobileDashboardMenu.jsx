@@ -3,10 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { authClient } from "@/app/lib/auth-client";
+import { useState, useEffect } from "react";
 
 export default function MobileDashboardMenu() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const pathname = usePathname();
+  
+  // হাইড্রেশন এরর এড়ানোর জন্য mounted স্টেট
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // মাউন্ট না হলে বা সেশন লোডিং হলে স্কেলেটন দেখাবে
+  if (!mounted || isPending) {
+    return <div className="md:hidden h-14 bg-white border-b border-gray-200"></div>;
+  }
+
   const role = session?.user?.role || "customer";
 
   const getMobileMenuItems = () => {
