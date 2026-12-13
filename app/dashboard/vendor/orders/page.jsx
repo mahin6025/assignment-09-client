@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { authClient } from "@/app/lib/auth-client";
+import toast from "react-hot-toast";
 
 export default function CustomerOrders() {
   const { data: session, isPending } = authClient.useSession();
@@ -42,6 +43,8 @@ export default function CustomerOrders() {
 
     try {
       const { data: tokenData } = await authClient.token();
+
+      const toastId = toast.loading(`Updating order...`);
       
       const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/orders/${orderId}/status`, {
         method: "PATCH",
@@ -53,10 +56,10 @@ export default function CustomerOrders() {
       });
 
       if (res.ok) {
-        alert(`Order ${newStatus} successfully!`);
+        toast.success(`Order ${newStatus} successfully!`, { id: toastId });
         fetchOrders(); // ডাটা রিফ্রেশ
       } else {
-        alert("Failed to update order status.");
+        toast.error("Failed to update order status.", { id: toastId });
       }
     } catch (error) {
       console.error(error);

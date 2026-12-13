@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/app/lib/auth-client"; // তোমার পাথ অনুযায়ী চেক করে নিও
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +19,7 @@ export default function SignInPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
+    const toastId = toast.loading("Signing in...");
 
     const { data, error } = await authClient.signIn.email({
       email,
@@ -25,9 +27,10 @@ export default function SignInPage() {
     });
 
     if (error) {
-      setError(error.message);
+      toast.error(error.message, { id: toastId });
       setLoading(false);
     } else {
+       toast.success("Logged in successfully!", { id: toastId });
       // সফলভাবে লগইন হলে হোম পেজে বা ড্যাশবোর্ডে পাঠাও
       router.push("/");
     }

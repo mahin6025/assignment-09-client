@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { authClient } from "@/app/lib/auth-client";
+import toast from "react-hot-toast";
 
 export default function ManageMenuItems() {
   const { data: session, isPending } = authClient.useSession();
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  
 
   // ডাটা ফেচ করা
   const fetchMenuItems = async () => {
@@ -52,6 +54,7 @@ export default function ManageMenuItems() {
       } else if (action === "delete") {
         method = "DELETE";
       }
+      const toastId = toast.loading(`Processing ${action}...`);
 
       const res = await fetch(url, {
         method,
@@ -61,15 +64,15 @@ export default function ManageMenuItems() {
       });
 
       if (res.ok) {
-        alert(`Item ${action}d successfully!`);
+        toast.success(`Item ${action}d successfully!`, { id: toastId });
         fetchMenuItems(); // ডাটা রিফ্রেশ
       } else {
         const errorData = await res.json();
-        alert(errorData.message || `Failed to ${action} item.`);
+         toast.error(errorData.message || `Failed to ${action} item.`, { id: toastId });
       }
     } catch (error) {
       console.error(`Error trying to ${action}:`, error);
-      alert("Something went wrong!");
+      
     }
   };
 

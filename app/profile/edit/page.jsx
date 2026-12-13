@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { authClient } from "@/app/lib/auth-client";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 export default function EditProfilePage() {
   const { data: session, isPending } = authClient.useSession();
@@ -35,6 +36,9 @@ export default function EditProfilePage() {
     if (!file) return;
 
     setUploading(true);
+
+    const toastId = toast.loading("Uploading image...");
+
     const formData = new FormData();
     formData.append("image", file);
 
@@ -49,9 +53,10 @@ export default function EditProfilePage() {
       const data = await res.json();
 
       if (data.success) {
-        setImageUrl(data.data.url); // আপলোড হওয়া ছবির URL সেট হবে
+        setImageUrl(data.data.url);
+        toast.success("Image uploaded successfully!", { id: toastId }); // আপলোড হওয়া ছবির URL সেট হবে
       } else {
-        alert("Image upload failed. Please try again.");
+        toast.error("Image upload failed. Please try again.", { id: toastId });
       }
     } catch (error) {
       console.error("ImgBB upload error:", error);
@@ -64,7 +69,7 @@ export default function EditProfilePage() {
   const handleUpdate = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage("");
+     const toastId = toast.loading("Updating profile...");
 
     try {
       await authClient.updateUser({
@@ -72,7 +77,7 @@ export default function EditProfilePage() {
         image: imageUrl,
       });
 
-      setMessage("Profile updated successfully!");
+      toast.success("Profile updated successfully!", { id: toastId });
       
       // ১.৫ সেকেন্ড অপেক্ষা করে ড্যাশবোর্ডে নিয়ে যাবে
       setTimeout(() => {

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { authClient } from "@/app/lib/auth-client"; // তোমার পাথ অনুযায়ী চেক করে নিও
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -25,7 +26,7 @@ export default function SignUpPage() {
   const handleSignUp = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
+    const toastId = toast.loading("Creating your account...");
 
     const { data, error } = await authClient.signUp.email({
       email: formData.email,
@@ -35,9 +36,10 @@ export default function SignUpPage() {
     });
 
     if (error) {
-      setError(error.message);
+      toast.error(error.message, { id: toastId });
       setLoading(false);
     } else {
+      toast.success("Account created successfully!", { id: toastId });
       router.push("/"); // সফল হলে হোম পেজে নিয়ে যাবে
     }
   };

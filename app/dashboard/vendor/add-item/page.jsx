@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/app/lib/auth-client";
+import toast from "react-hot-toast";
 
 export default function AddMenuItem() {
   const { data: session, isPending } = authClient.useSession();
@@ -33,11 +34,12 @@ export default function AddMenuItem() {
     e.preventDefault();
     
     if (!session?.user?.premium) {
-      alert("You need a Premium subscription to add menu items.");
+       toast.error("You need a Premium subscription to add menu items.");
       return;
     }
 
     setLoading(true);
+     const toastId = toast.loading("Submitting your item...");
     
     try {
       // Better Auth থেকে টোকেন নেওয়া
@@ -68,14 +70,14 @@ export default function AddMenuItem() {
       const data = await res.json();
 
       if (res.ok) {
-        alert("Item added successfully! Waiting for Admin approval.");
+         toast.success("Item submitted for approval!", { id: toastId });
         router.push("/dashboard/vendor/items"); // সফল হলে My Menu Items পেজে যাবে
       } else {
-        alert(data.message || "Failed to add menu item.");
+        toast.error(data.message || "Failed to add menu item.", { id: toastId });
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again.", { id: toastId });
     } finally {
       setLoading(false);
     }
