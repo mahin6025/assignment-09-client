@@ -13,6 +13,7 @@ function MenuContent() {
   
   const searchParams = useSearchParams();
   const categoryQuery = searchParams.get("category");
+  const sortQuery = searchParams.get("sort");
 
   // সেশন ডাটা নেওয়া
   const { data: session } = authClient.useSession();
@@ -38,22 +39,29 @@ function MenuContent() {
     fetchMenuItems();
   }, []);
 
-  // ২. ক্যাটাগরি অনুযায়ী ফিল্টার করা
+  // ২. ক্যাটাগরি ফিল্টার এবং প্রাইস সর্টিং
   useEffect(() => {
+    let result = [...allMenuItems];
+
+    // ক্যাটাগরি ফিল্টার
     if (categoryQuery) {
-      const filtered = allMenuItems.filter((item) => {
+      result = result.filter((item) => {
         if (!item.category) return false;
-        
         const dbCategory = item.category.trim().toLowerCase().replace(/ /g, "-").replace(/&/g, "and");
         const urlCategory = categoryQuery.trim().toLowerCase();
-        
         return dbCategory === urlCategory;
       });
-      setFilteredItems(filtered);
-    } else {
-      setFilteredItems(allMenuItems);
     }
-  }, [categoryQuery, allMenuItems]);
+
+    // প্রাইস সর্টিং
+    if (sortQuery === "low") {
+      result.sort((a, b) => a.price - b.price); 
+    } else if (sortQuery === "high") {
+      result.sort((a, b) => b.price - a.price); 
+    }
+
+    setFilteredItems(result);
+  }, [categoryQuery, sortQuery, allMenuItems.length]); // <-- allMenuItems এর বদলে allMenuItems.length ব্যবহার করা হলো
 
   if (loading) {
     return <div className="text-center py-20 text-gray-500">Loading menu...</div>;
@@ -100,7 +108,6 @@ function MenuContent() {
                     By {item.vendorName || "Vendor"}
                   </span>
                   
-                  {/* সবাই বাটন দেখতে পাবে (কন্ডিশন সরানো হয়েছে) */}
                   <Link 
                     href={`/menu/${item._id}`}
                     className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-700 transition"

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation"; // useRouter যোগ করা হলো
+import { useSearchParams, useRouter } from "next/navigation";
 
 function MenuHeaderContent() {
   const searchParams = useSearchParams();
-  const router = useRouter(); // রাউটার ইনিশিয়ালাইজ
+  const router = useRouter();
   const categoryQuery = searchParams.get("category");
+  const sortQuery = searchParams.get("sort"); // <-- sort কুয়েরি নেওয়া হলো
 
   const categories = [
     "All",
@@ -36,17 +37,36 @@ function MenuHeaderContent() {
     }
   }, [categoryQuery]);
 
-  // বাটনে ক্লিক করলে URL আপডেট করার ফাংশন
+  // ক্যাটাগরিতে ক্লিক করলে URL আপডেট
   const handleCategoryClick = (category) => {
-    setActiveTab(category); // UI আপডেট
+    setActiveTab(category);
 
-    // URL আপডেট
-    if (category === "All") {
-      router.push("/menu"); // All হলে কুয়েরি ছাড়া
-    } else {
+    let url = "/menu?";
+    if (category !== "All") {
       const formattedCategory = category.toLowerCase().replace(/ /g, "-").replace(/&/g, "and");
-      router.push(`/menu?category=${formattedCategory}`);
+      url += `category=${formattedCategory}`;
     }
+    // আগের sort কুয়েরি থাকলে সেটা ধরে রাখা
+    if (sortQuery) {
+      url += `${category !== "All" ? "&" : ""}sort=${sortQuery}`;
+    }
+
+    router.push(url);
+  };
+
+  // প্রাইস লেভেলে ক্লিক করলে URL আপডেট
+  const handleSortChange = (e) => {
+    const sortValue = e.target.value;
+
+    let url = "/menu?";
+    if (categoryQuery) {
+      url += `category=${categoryQuery}`;
+    }
+    if (sortValue) {
+      url += `${categoryQuery ? "&" : ""}sort=${sortValue}`;
+    }
+
+    router.push(url);
   };
 
   return (
@@ -89,7 +109,11 @@ function MenuHeaderContent() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
               </svg>
             </div>
-            <select className="w-full pl-11 pr-10 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition text-gray-700 bg-white appearance-none cursor-pointer">
+            <select 
+              value={sortQuery || ""} // <-- সিলেক্টেড ভ্যালু সেট
+              onChange={handleSortChange} // <-- onChange যোগ
+              className="w-full pl-11 pr-10 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition text-gray-700 bg-white appearance-none cursor-pointer"
+            >
               <option value="">Price Level</option>
               <option value="low">Low to High</option>
               <option value="high">High to Low</option>
@@ -107,7 +131,7 @@ function MenuHeaderContent() {
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => handleCategoryClick(cat)} // নতুন ফাংশন কল
+              onClick={() => handleCategoryClick(cat)}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
                 activeTab === cat
                   ? "bg-red-600 text-white border-red-600 shadow-md"

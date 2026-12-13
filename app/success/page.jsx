@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { stripe } from '@/app/lib/stripe';
 import { checkoutVerify } from '@/app/lib/payment';
 
-
-export default async function Success({ searchParams }) {
+// SuccessContent নামে আলাদা কম্পোনেন্ট (যেখানে ডাইনামিক ডাটা আছে)
+async function SuccessContent({ searchParams }) {
   const { session_id } = await searchParams;
 
   if (!session_id) {
@@ -26,13 +27,7 @@ export default async function Success({ searchParams }) {
   }
 
   if (status === 'complete' && payment_status === 'paid') {
-    console.log(status, customer_email, metadata, payment_intent, payment_status);
-
     const result = await checkoutVerify(session_id);
-    console.log("checkoutVerify result:", result);
-
-    // ডাটাবেসে আপডেট সফল হলে ইউজারকে ড্যাশবোর্ডে পাঠানোর জন্য
-    // এখানে UI দেখানোর পর আমরা একটা বাটন দিব যাতে সে ড্যাশবোর্ডে যেতে পারে।
 
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -105,5 +100,14 @@ export default async function Success({ searchParams }) {
         </Link>
       </div>
     </div>
+  );
+}
+
+// মূল এক্সপোর্ট যেখানে Suspense দিয়ে র‍্যাপ করা হয়েছে
+export default function Success({ searchParams }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-gray-500">Verifying payment...</div>}>
+      <SuccessContent searchParams={searchParams} />
+    </Suspense>
   );
 }

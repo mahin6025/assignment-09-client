@@ -11,6 +11,7 @@ export default function EditProfilePage() {
   const [name, setName] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false); // <-- নতুন স্টেট
   const [message, setMessage] = useState("");
 
   // সেশন লোড হলে ফর্মে আগের ডাটা বসানো
@@ -27,6 +28,38 @@ export default function EditProfilePage() {
       router.push("/signin");
     }
   }, [isPending, session, router]);
+
+  // ImgBB-তে ছবি আপলোড করার ফাংশন
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+      // এখানে তোমার ImgBB API Key বসাতে হবে
+      const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY; 
+      
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        setImageUrl(data.data.url); // আপলোড হওয়া ছবির URL সেট হবে
+      } else {
+        alert("Image upload failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("ImgBB upload error:", error);
+      alert("Something went wrong with the upload.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
@@ -92,21 +125,21 @@ export default function EditProfilePage() {
             />
           </div>
 
-          {/* Image URL */}
+          {/* Image Upload Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Profile Image URL</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Profile Image Upload</label>
             <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://example.com/image.jpg"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 outline-none"
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 outline-none bg-white"
             />
+            {uploading && <p className="text-xs text-red-600 mt-1">Uploading image...</p>}
           </div>
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || uploading}
             className="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition disabled:opacity-70"
           >
             {loading ? "Updating..." : "Save Changes"}
