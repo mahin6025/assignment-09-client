@@ -2,29 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { authClient } from "@/app/lib/auth-client";
-import { useState, useEffect } from "react";
 
 export default function MobileDashboardMenu() {
-  const { data: session, isPending } = authClient.useSession();
   const pathname = usePathname();
-  
-  // হাইড্রেশন এরর এড়ানোর জন্য mounted স্টেট
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // মাউন্ট না হলে বা সেশন লোডিং হলে স্কেলেটন দেখাবে
-  if (!mounted || isPending) {
-    return <div className="md:hidden h-14 bg-white border-b border-gray-200"></div>;
-  }
-
-  const role = session?.user?.role || "customer";
+  // URL থেকে রোল বের করা
+  const isVendor = pathname.includes("/dashboard/vendor");
+  const isAdmin = pathname.includes("/dashboard/admin");
 
   const getMobileMenuItems = () => {
-    if (role === "vendor") {
+    if (isVendor) {
       return [
         { name: "Overview", href: "/dashboard/vendor" },
         { name: "My Menu", href: "/dashboard/vendor/items" },
@@ -32,7 +19,7 @@ export default function MobileDashboardMenu() {
         { name: "Orders", href: "/dashboard/vendor/orders" },
         { name: "Plans", href: "/dashboard/vendor/subscription" },
       ];
-    } else if (role === "admin") {
+    } else if (isAdmin) {
       return [
         { name: "Overview", href: "/dashboard/admin" },
         { name: "Users", href: "/dashboard/admin/users" },
