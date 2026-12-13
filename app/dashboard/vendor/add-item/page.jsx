@@ -50,7 +50,7 @@ export default function AddMenuItem() {
       }
 
       // Express API-তে ডাটা পাঠানো
-      const res = await fetch("http://localhost:8000/menu-items", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/menu-items`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
