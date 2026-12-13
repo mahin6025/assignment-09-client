@@ -11,14 +11,8 @@ export default function EditProfilePage() {
   const [name, setName] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(false); // <-- নতুন স্টেট
   const [message, setMessage] = useState("");
-  const [mounted, setMounted] = useState(false); // <-- নতুন স্টেট
-
-  // হাইড্রেশন এরর এড়ানোর জন্য mounted
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // সেশন লোড হলে ফর্মে আগের ডাটা বসানো
   useEffect(() => {
@@ -30,10 +24,10 @@ export default function EditProfilePage() {
 
   // লগইন না থাকলে সাইন-ইন পেজে পাঠিয়ে দেওয়া
   useEffect(() => {
-    if (mounted && !isPending && !session) {
+    if (!isPending && !session) {
       router.push("/signin");
     }
-  }, [mounted, isPending, session, router]);
+  }, [isPending, session, router]);
 
   // ImgBB-তে ছবি আপলোড করার ফাংশন
   const handleImageUpload = async (e) => {
@@ -92,7 +86,7 @@ export default function EditProfilePage() {
     }
   };
 
-  if (!mounted || isPending) return <div className="text-center py-20">Loading...</div>;
+  if (isPending) return <div className="text-center py-20">Loading...</div>;
   if (!session) return null;
 
   return (
