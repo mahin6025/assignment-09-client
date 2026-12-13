@@ -37,7 +37,7 @@ export default function MobileDashboardMenu() {
   const mobileMenuItems = getMobileMenuItems();
 
   return (
-    <div className="md:hidden bg-white border-b border-gray-200 px-4 py-3 overflow-x-auto whitespace-nowrap sticky top-0 z-40 shadow-sm">
+   <div className="md:hidden bg-white border-b border-gray-200 px-4 py-3 overflow-x-auto whitespace-nowrap sticky top-0 z-40 shadow-sm [&::-webkit-scrollbar]:hidden">
       <div className="flex gap-2">
         {mobileMenuItems.map((item) => (
           <Link

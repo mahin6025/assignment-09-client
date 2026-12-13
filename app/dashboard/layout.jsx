@@ -8,7 +8,7 @@ export default function DashboardLayout({ children }) {
         <DashboardSidebar />
       </div>
 
-      <main className="flex-1 h-full overflow-y-auto flex flex-col">
+      <main className="flex-1 h-full overflow-y-auto overflow-x-hidden flex flex-col">
         <MobileDashboardMenu />
 
         <div className="max-w-6xl w-full mx-auto p-4 md:p-8 lg:p-10 flex-1">
