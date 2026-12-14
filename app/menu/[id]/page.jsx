@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link"; 
 import { authClient } from "@/app/lib/auth-client";
+import toast from "react-hot-toast";
 
 // useParams ব্যবহার করার জন্য আলাদা কম্পোনেন্ট
 function MenuItemContent() {
@@ -45,7 +46,7 @@ function MenuItemContent() {
         const role = session.user.role;
         // ভেন্ডর বা অ্যাডমিন হলে পেজে ঢুকতে পারবে না
         if (role === "vendor" || role === "admin") {
-          alert("You are not allowed to place orders. Please use a customer account.");
+          toast.error("You are not allowed to place orders. Please use a customer account.");
           router.push("/menu");
         }
       }
@@ -57,12 +58,14 @@ function MenuItemContent() {
     e.preventDefault();
 
     if (!session) {
-      alert("Please sign in to place an order.");
+      toast.error("Please sign in to place an order.");
       router.push("/signin");
       return;
     }
 
     setSubmitting(true);
+
+    const toastId = toast.loading("Placing your order...");
 
     try {
       const { data: tokenData } = await authClient.token();
@@ -91,14 +94,14 @@ function MenuItemContent() {
       });
 
       if (res.ok) {
-        alert("Order placed successfully!");
+        toast.success("Order placed successfully!", { id: toastId });
         router.push("/dashboard/customer/orders"); 
       } else {
-        alert("Failed to place order.");
+        toast.error("Failed to place order.", { id: toastId });
       }
     } catch (error) {
       console.error(error);
-      alert("Something went wrong!");
+      toast.error("Something went wrong!", { id: toastId });
     } finally {
       setSubmitting(false);
     }

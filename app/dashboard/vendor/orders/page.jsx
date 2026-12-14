@@ -41,10 +41,12 @@ export default function CustomerOrders() {
   const handleStatusUpdate = async (orderId, newStatus) => {
     if (!confirm(`Are you sure you want to ${newStatus} this order?`)) return;
 
+    const toastId = toast.loading(`Updating order...`);
+
     try {
       const { data: tokenData } = await authClient.token();
 
-      const toastId = toast.loading(`Updating order...`);
+      // const toastId = toast.loading(`Updating order...`);
       
       const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/orders/${orderId}/status`, {
         method: "PATCH",
@@ -63,7 +65,7 @@ export default function CustomerOrders() {
       }
     } catch (error) {
       console.error(error);
-      alert("Something went wrong!");
+      toast.error("Something went wrong!", { id: toastId });
     }
   };
 

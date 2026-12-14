@@ -46,7 +46,7 @@ export default function AddMenuItem() {
       const { data: tokenData } = await authClient.token();
       
       if (!tokenData?.token) {
-        alert("Authentication failed. Please log in again.");
+        toast.error("Authentication failed. Please log in again.");
         setLoading(false);
         return;
       }

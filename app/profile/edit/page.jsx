@@ -60,7 +60,7 @@ export default function EditProfilePage() {
       }
     } catch (error) {
       console.error("ImgBB upload error:", error);
-      alert("Something went wrong with the upload.");
+      toast.error("Something went wrong with the upload.");
     } finally {
       setUploading(false);
     }

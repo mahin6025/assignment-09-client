@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { authClient } from "@/app/lib/auth-client";
 import toast from "react-hot-toast";
 
+
 export default function ManageMenuItems() {
   const { data: session, isPending } = authClient.useSession();
   const [menuItems, setMenuItems] = useState([]);
@@ -42,6 +43,8 @@ export default function ManageMenuItems() {
   const handleAction = async (id, action) => {
     if (!confirm(`Are you sure you want to ${action} this item?`)) return;
 
+    const toastId = toast.loading(`Processing ${action}...`);
+
     try {
       const { data: tokenData } = await authClient.token();
       let url = `${process.env.NEXT_PUBLIC_SERVER_URL}/menu-items/${id}`;
@@ -54,7 +57,7 @@ export default function ManageMenuItems() {
       } else if (action === "delete") {
         method = "DELETE";
       }
-      const toastId = toast.loading(`Processing ${action}...`);
+      // const toastId = toast.loading(`Processing ${action}...`);
 
       const res = await fetch(url, {
         method,
@@ -72,6 +75,7 @@ export default function ManageMenuItems() {
       }
     } catch (error) {
       console.error(`Error trying to ${action}:`, error);
+      toast.error("Something went wrong!", { id: toastId });
       
     }
   };
